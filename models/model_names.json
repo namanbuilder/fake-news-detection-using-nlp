@@ -1,0 +1,8 @@
+{
+  "logistic_regression": "Logistic Regression",
+  "naive_bayes": "Naive Bayes",
+  "linear_svm": "Linear SVM",
+  "passive_aggressive": "Passive Aggressive",
+  "random_forest": "Random Forest",
+  "logistic_regression_tuned": "Logistic Regression (tuned)"
+}

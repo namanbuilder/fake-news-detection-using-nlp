@@ -1,0 +1,7 @@
+Model,Accuracy,Precision,Recall,F1,ROC-AUC
+Logistic Regression,0.9852,0.9824,0.9903,0.9864,0.9983
+Naive Bayes,0.9545,0.9644,0.9512,0.9577,0.9894
+Linear SVM,0.9921,0.9948,0.9906,0.9927,0.9991
+Passive Aggressive,0.9926,0.9939,0.9925,0.9932,0.9991
+Random Forest,0.9763,0.9772,0.9792,0.9782,0.9974
+Logistic Regression (tuned),0.9914,0.9917,0.9925,0.9921,0.999
