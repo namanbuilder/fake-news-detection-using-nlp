@@ -9,3 +9,5 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+models/random_forest.joblib
+models/best_model.joblib
