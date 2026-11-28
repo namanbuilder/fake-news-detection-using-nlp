@@ -237,7 +237,7 @@ with tab_det:
     u1, u2 = st.columns([4, 1])
     u1.text_input("Article URL (optional)", key="url", placeholder="https://example.com/news-article")
     u2.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
-    u2.button("Fetch", on_click=fetch_url_cb, use_container_width=True)
+    u2.button("Fetch", on_click=fetch_url_cb, width="stretch")
     if st.session_state.url_msg:
         kind, msg = st.session_state.url_msg
         {"ok": st.success, "warn": st.warning, "error": st.error}[kind](msg)
@@ -246,15 +246,15 @@ with tab_det:
     st.text_area("Article text", key="body", height=200, placeholder="Paste the full article text here")
 
     c1, c2, c3 = st.columns(3)
-    c1.button("✅ Sample: real-style", on_click=load_example, use_container_width=True, args=(
+    c1.button("✅ Sample: real-style", on_click=load_example, width="stretch", args=(
         "Government announces new infrastructure funding",
         "The finance ministry announced on Monday a new funding package for road and rail "
         "projects, with officials saying the plan will be reviewed by parliament next month."))
-    c2.button("🚨 Sample: fake-style", on_click=load_example, use_container_width=True, args=(
+    c2.button("🚨 Sample: fake-style", on_click=load_example, width="stretch", args=(
         "SHOCKING: Doctors HATE this one trick!!!",
         "You won't believe what they are hiding from you! Secret miracle cure leaked, "
         "share before it gets deleted by the elites!!!"))
-    c3.button("Clear", on_click=clear_all, use_container_width=True)
+    c3.button("Clear", on_click=clear_all, width="stretch")
     st.markdown('<div class="hint">Longer, complete articles give more reliable results.</div>', unsafe_allow_html=True)
 
     if st.button("Analyze article", type="primary"):
@@ -315,7 +315,7 @@ with tab_det:
 
     if st.session_state.history:
         with st.expander(f"Prediction history ({len(st.session_state.history)})"):
-            st.dataframe(pd.DataFrame(st.session_state.history), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(st.session_state.history), width="stretch", hide_index=True)
             if st.button("Clear history"):
                 st.session_state.history = []
                 st.rerun()
@@ -355,7 +355,7 @@ with tab_batch:
                 m3.metric("Uncertain", int(counts.get("Uncertain", 0)))
                 st.bar_chart(counts)
                 show = [c for c in ["title", "text", "Prediction", "Confidence", "P(real) %"] if c in bdf.columns]
-                st.dataframe(bdf[show], use_container_width=True, hide_index=True)
+                st.dataframe(bdf[show], width="stretch", hide_index=True)
                 st.download_button("⬇ Download results (CSV)", bdf.to_csv(index=False).encode("utf-8"),
                                    file_name="fake_news_predictions.csv", mime="text/csv")
 
@@ -385,24 +385,24 @@ with tab_ins:
                              color=alt.Color("Metric:N", scale=alt.Scale(range=["#4f46e5", "#7c3aed", "#a855f7", "#ec4899"])),
                              tooltip=["Model", "Metric", alt.Tooltip("Score:Q", format=".4f")])
                      .properties(height=320))
-            st.altair_chart(chart, use_container_width=True)
+            st.altair_chart(chart, width="stretch")
         except Exception:
             st.bar_chart(res_df.set_index("Model")[metrics])
-        st.dataframe(res_df, use_container_width=True, hide_index=True)
+        st.dataframe(res_df, width="stretch", hide_index=True)
 
         for path, head in [("results/leakage_comparison.csv", "Effect of removing dataset leakage"),
                            ("results/external_eval.csv", "Cross-dataset test (unseen data)")]:
             if os.path.exists(path):
                 st.markdown(f'<div class="sec">{head}</div>', unsafe_allow_html=True)
-                st.dataframe(pd.read_csv(path), use_container_width=True, hide_index=True)
+                st.dataframe(pd.read_csv(path), width="stretch", hide_index=True)
 
         i1, i2 = st.columns(2)
         if os.path.exists("results/roc_curve.png"):
             i1.markdown('<div class="sec">ROC curves</div>', unsafe_allow_html=True)
-            i1.image("results/roc_curve.png", use_container_width=True)
+            i1.image("results/roc_curve.png", width="stretch")
         if os.path.exists("results/confusion_matrix.png"):
             i2.markdown('<div class="sec">Confusion matrix</div>', unsafe_allow_html=True)
-            i2.image("results/confusion_matrix.png", use_container_width=True)
+            i2.image("results/confusion_matrix.png", width="stretch")
 
 # =====================================================================
 # TAB: HOW IT WORKS

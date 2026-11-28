@@ -28,14 +28,19 @@ def _init():
     global _STOP, _LEMMA, _READY
     if _READY:
         return
-    try:
-        from nltk.corpus import stopwords
-        from nltk.stem import WordNetLemmatizer
-        _STOP = set(stopwords.words("english"))
-        _LEMMA = WordNetLemmatizer()
-        _LEMMA.lemmatize("tests")  # raises if wordnet data is missing
-    except Exception:
-        _STOP, _LEMMA = _FALLBACK_STOP, None
+    for attempt in range(2):
+        try:
+            from nltk.corpus import stopwords
+            from nltk.stem import WordNetLemmatizer
+            _STOP = set(stopwords.words("english"))
+            _LEMMA = WordNetLemmatizer()
+            _LEMMA.lemmatize("tests")
+            break
+        except Exception:
+            if attempt == 0:
+                setup_nltk()   # download the data once, then retry
+            else:
+                _STOP, _LEMMA = _FALLBACK_STOP, None
     _READY = True
 
 

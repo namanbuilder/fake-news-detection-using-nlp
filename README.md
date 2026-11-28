@@ -1,271 +1,62 @@
-# Fake News Detection Using Natural Language Processing (NLP)
+# Fake News Detection using NLP
 
-A machine learning-based web application that analyzes news articles and predicts whether they are likely to be real or fake. The application uses Natural Language Processing (NLP) to identify writing patterns and provides prediction confidence, important words, and model evaluation results.
+An explainable NLP web app that classifies news articles as **Real**, **Fake** or **Uncertain**
+and highlights the words behind each decision. Built for the HCL Career Shaper program.
 
-## Project Overview
+**Repo:** https://github.com/namanbuilder/fake-news-detection-using-nlp
+**Live app:** <paste your Streamlit link here>
 
-The project includes an interactive Streamlit web application with four main sections:
+## Features
+- Detector: paste text or load an article from a URL, get a verdict, confidence gauge,
+  Real/Fake probability split, and highlighted influential words
+- Batch: upload a CSV (`text` column, optional `title`) and download predictions
+- Model insights: comparison of 6 models, ROC curves, confusion matrix
+- How it works: pipeline, dataset, leakage handling, limitations
 
-- **Detector:** Analyze individual news articles by entering a headline, pasting article text, or fetching an article from a URL.
-- **Batch:** Upload a CSV file containing multiple articles for bulk prediction.
-- **Model Insights:** Explore model comparison results, performance metrics, ROC curves, and a confusion matrix.
-- **How It Works:** Understand the preprocessing pipeline, dataset, model training process, and project limitations.
+## Results (ISOT dataset, 7,820-article test set)
+| Model | Accuracy | F1 | ROC-AUC | 5-fold CV accuracy (mean ± std) |
+|---|---|---|---|---|
+| Passive Aggressive (best) | 0.9926 | 0.9932 | 0.9991 | 0.9900 ± 0.0013 |
+| Linear SVM | 0.9921 | 0.9927 | 0.9991 | 0.9892 ± 0.0008 |
+| Logistic Regression (tuned) | 0.9914 | 0.9921 | 0.9990 | 0.9879 ± 0.0011 |
+| Logistic Regression | 0.9852 | 0.9864 | 0.9983 | 0.9808 ± 0.0005 |
+| Random Forest | 0.9763 | 0.9782 | 0.9974 | 0.9738 ± 0.0016 |
+| Naive Bayes | 0.9545 | 0.9577 | 0.9894 | 0.9488 ± 0.0017 |
 
-## Project Structure
+Test results come from a single stratified 80/20 split of the ISOT dataset. Cross-validation
+was run on the training portion. No cross-dataset (external) results are reported;
+`evaluate_external.py` is provided for that purpose.
 
-```text
-fake_news_detection/
-│
-├── .streamlit/
-│   └── config.toml
-│
-├── data/
-│   └── Dataset files
-│
-├── models/
-│   └── Trained model files
-│
-├── results/
-│   ├── confusion_matrix.png
-│   ├── model_comparison.csv
-│   ├── model_comparison.png
-│   ├── model_comparison.jpeg
-│   └── roc_curve.png
-│
-├── app.py
-├── preprocess.py
-├── train.py
-├── predict.py
-├── evaluate_external.py
-├── test_preprocess.py
-├── README.md
-├── requirements.txt
-└── .gitignore
-```
+### Effect of removing source tags
+The ISOT dataset's real articles almost always contain a "(Reuters)" dateline. With the same
+Logistic Regression model and split, accuracy was **0.9914 with the tags left in** and
+**0.9852 with them removed**, so the tags give the model a small shortcut. The final pipeline
+removes them. Even without the tags accuracy stays above 98%, which shows ISOT is still a
+relatively easy benchmark.
 
-### Main Files
+## Method
+Cleaning (source-tag leakage removal, stopwords, lemmatization) -> TF-IDF (unigrams + bigrams)
+-> classifier pipeline with calibrated probabilities -> Real / Fake / Uncertain (<60% confidence).
+Duplicates are removed (5,800 rows) and TF-IDF is fitted on training data only.
+Word-level explanations come from the Logistic Regression coefficients.
 
-| File | Description |
-|---|---|
-| `app.py` | Runs the Streamlit web application and its four sections. |
-| `preprocess.py` | Cleans and prepares article text for model input. |
-| `train.py` | Trains and compares machine learning models. |
-| `predict.py` | Loads the trained model and generates predictions. |
-| `evaluate_external.py` | Evaluates model performance on external news articles. |
-| `test_preprocess.py` | Tests the text preprocessing functionality. |
-| `config.toml` | Contains Streamlit application configuration. |
+## Setup
+Python 3.12 is recommended.
+1. Download the ISOT dataset from Kaggle and put `True.csv` and `Fake.csv` in `data/`
+   (the CSVs are not included in this repo).
+2. Install and train:
+   ```bash
+   pip install -r requirements.txt
+   python preprocess.py
+   python train.py
+   ```
+   Optional: `python train.py --leak-demo` compares accuracy with and without source-tag removal.
+3. Run: `streamlit run app.py`
+4. Tests: `python -m pytest -q`
 
-The `models/` directory stores trained models, while `results/` contains evaluation outputs and visualizations.
-
-## Dataset
-
-The project uses the **ISOT Fake and Real News Dataset**, obtained from Kaggle.
-
-The original dataset contains two files:
-
-- `True.csv` – Real news articles.
-- `Fake.csv` – Fake news articles.
-
-After removing empty and duplicate articles, approximately 39,000 articles remain, consisting of around 21,000 real articles and 18,000 fake articles.
-
-The dataset is divided into training and testing sets using an 80:20 split, with stratification to maintain the class distribution.
-
-The training process uses `data/sample.csv` as a small demonstration dataset if the original Kaggle files are unavailable.
-
-## Methodology
-
-### 1. Data Preprocessing
-
-The article text is cleaned using the preprocessing pipeline in `preprocess.py`.
-
-The process includes:
-
-- Converting text to lowercase.
-- Removing URLs and HTML tags.
-- Removing punctuation and unnecessary characters.
-- Removing stopwords.
-- Applying lemmatization.
-
-### 2. Feature Extraction
-
-TF-IDF (Term Frequency–Inverse Document Frequency) converts the cleaned text into numerical features that machine learning models can process.
-
-The application uses unigrams and bigrams, allowing the models to consider individual words as well as two-word combinations.
-
-### 3. Model Training
-
-Six machine learning models are compared:
-
-1. Logistic Regression
-2. Naive Bayes
-3. Linear Support Vector Machine (SVM)
-4. Passive Aggressive Classifier
-5. Random Forest
-6. Tuned Logistic Regression
-
-The models are evaluated using the same test dataset, and their results are presented in the Model Insights section.
-
-### 4. Prediction
-
-The trained model analyzes the input article and generates a prediction with a confidence score.
-
-The application displays the predicted category as Real, Fake, or Uncertain, along with important words that influenced the prediction.
-
-The Detector section supports individual article analysis, while the Batch section allows multiple articles to be analyzed using a CSV file.
-
-## Model Evaluation
-
-The models are evaluated using the following metrics:
-
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- ROC-AUC
-
-The evaluation results are saved in the `results/` directory and displayed through charts and tables in the application.
-
-The Model Insights section includes a model comparison chart, ROC curves, and a confusion matrix for the Passive Aggressive Classifier.
-
-### Model Performance
-
-| Model | Accuracy | F1 Score |
-|---|---:|---:|
-| Logistic Regression | 98.52% | 98.64% |
-| Naive Bayes | 95.45% | 95.77% |
-| Linear SVM | 99.21% | 99.27% |
-| Passive Aggressive | 99.26% | 99.32% |
-| Random Forest | 97.63% | 97.82% |
-| Logistic Regression (Tuned) | 99.14% | 99.21% |
-
-The Passive Aggressive Classifier achieved the highest accuracy and F1 score among the six models in the displayed comparison.
-
-## Application Features
-
-### Detector
-
-- Enter a headline and article text manually.
-- Fetch article text from a URL.
-- Analyze real-style and fake-style sample articles.
-- View the predicted category and confidence score.
-- Identify words that contributed to the prediction.
-
-### Batch
-
-- Upload a CSV file containing multiple news articles.
-- Analyze up to 2,000 articles in one batch.
-- View predictions for multiple articles.
-
-The CSV should contain a `text` column and may optionally include a `title` column.
-
-### Model Insights
-
-- Compare the performance of six trained models.
-- View accuracy, precision, recall, F1 score, and ROC-AUC.
-- Explore ROC curves and the confusion matrix.
-- Review the saved model comparison results.
-
-### How It Works
-
-- Understand the complete NLP and machine learning pipeline.
-- Learn about the dataset and preprocessing steps.
-- Review the model training process.
-- Understand data leakage prevention and project limitations.
-
-## Avoiding Data Leakage
-
-The ISOT dataset contains source-related patterns, such as the word "Reuters" and city datelines, that can make fake and real articles easier to distinguish.
-
-To reduce this problem, source markers are removed before training. TF-IDF is also fitted only on the training data within the machine learning pipeline.
-
-These steps help prevent the model from relying on source-specific clues and reduce data leakage during evaluation.
+The trained models the app needs are included in `models/`, so the app runs without retraining.
+`python train.py` regenerates all of them.
 
 ## Limitations
-
-- The model identifies writing patterns rather than verifying the factual accuracy of news.
-- It may be less accurate on topics, sources, or time periods that differ from the training dataset.
-- High accuracy on the ISOT dataset does not guarantee similar performance on real-world news.
-- The prediction confidence is not a guarantee that an article is factually correct.
-
-The application should be used as a preliminary screening tool. Important claims should always be checked against reliable sources.
-
-## Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-cd fake_news_detection
-```
-
-### 2. Create a Virtual Environment
-
-```bash
-python -m venv .venv
-```
-
-Activate the environment on Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-### 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Prepare the Dataset
-
-Place `True.csv` and `Fake.csv` inside the `data/` directory.
-
-If the original dataset is unavailable, the training script uses the small demonstration dataset, if provided.
-
-### 5. Train the Models
-
-```bash
-python train.py
-```
-
-This trains and evaluates the models and saves the required model files and evaluation results.
-
-### 6. Launch the Application
-
-```bash
-streamlit run app.py
-```
-
-The application will open in your default browser.
-
-## Requirements
-
-The project uses the following Python libraries:
-
-- pandas
-- numpy
-- scikit-learn
-- nltk
-- joblib
-- matplotlib
-- seaborn
-- streamlit
-- trafilatura
-- pytest
-
-Install all dependencies using `requirements.txt`.
-
-## Future Scope
-
-- Fine-tuning transformer models such as BERT or DistilBERT.
-- Evaluating performance on more recent and diverse news datasets.
-- Improving generalization across different news sources.
-- Extending the application with additional model evaluation and explainability features.
-
-## Conclusion
-
-This project demonstrates how Natural Language Processing and machine learning can be used to analyze news articles and identify patterns associated with fake and real news.
-
-The application combines text preprocessing, TF-IDF feature extraction, model comparison, individual and batch predictions, and performance visualization in an interactive Streamlit interface.
-
-It also highlights the importance of data leakage prevention and the limitations of using machine learning predictions for news verification.
+Trained on English US news from 2016-2017. The model learns writing style, not facts, and may be
+less accurate on other sources, topics or time periods. It is a screening aid, not a fact-checker.
