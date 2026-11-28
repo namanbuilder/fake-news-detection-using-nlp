@@ -1,4 +1,11 @@
-.venv/
-__pycache__/
+# Kaggle data (download separately, see README)
 data/True.csv
 data/Fake.csv
+data/WELFake_Dataset.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
